@@ -33,7 +33,7 @@ Views only read the model and call its methods.
 1. `TransferPlan` lists each destination folder once and compares names, sizes and dates. Nothing has moved yet.
 2. If something is in the way, the app asks once for the whole copy, or follows the setting.
 3. The plan runs. A file that fails does not stop the rest; `failures` says which and why.
-4. Uploads arrive under a temporary name and take the place of the old file at the end. Downloads grow under a temporary name, and the next try goes on from there.
+4. Uploads that replace a file arrive under a temporary name and take its place at the end. On devices that cannot rename, the old file has to go first. Downloads grow under a temporary name, and the next try goes on from there.
 
 ## Tests
 

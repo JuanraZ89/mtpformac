@@ -9,7 +9,7 @@ macOS cannot open an Android phone or a console that speaks MTP. Airlock can, wi
 ## What it does
 
 - **Copies both ways**, whole folders included, with several USB requests in flight so the cable never waits for the disk.
-- **Survives the cable.** A download that was cut short goes on where it stopped. An upload never replaces the old file until the new one is complete.
+- **Survives the cable.** A download that was cut short goes on where it stopped. An upload keeps the old file until the new one is complete, on every device that can rename files.
 - **Works out the copy first.** What is already there and has not changed is left alone, and you decide once what to do with the rest: replace, keep both, or skip.
 - **Copies the contents of a ZIP** without unpacking it first, which is much faster for thousands of small files.
 - **Keeps folders in sync**, from the device to the Mac or the other way round. It never deletes anything.

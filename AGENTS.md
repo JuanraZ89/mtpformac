@@ -34,7 +34,7 @@ Run one suite at a time with `--filter`. There is no linter: match the code arou
 
 ## Be careful with
 
-- **Other people's files.** An upload never removes the old file before the new one is complete, a sync never deletes, and names that come from a device never reach a path without being checked.
+- **Other people's files.** An upload never removes the old file before the new one is complete (unless the device cannot rename), a sync never deletes, and names that come from a device never reach a path without being checked.
 - **Real devices.** Do not write to one to try something: use `--demo FOLDER`, or `SimulatedDevice` in a test. A change in the protocol needs a test there.
 - **The `mac` scene** of the snapshots shows the folders of whoever runs it. Do not commit it.
 - **Releases** reach every installed copy by themselves. Do not run `scripts/release.sh --publish`, or rewrite the history of `main`, unless you were asked to. [docs/releasing.md](docs/releasing.md)
