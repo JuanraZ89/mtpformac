@@ -145,13 +145,14 @@ struct FlowTunnel: View {
     private var pace: Double { isRunning ? 0.07 + 0.17 * log10(1 + speed / 1e6) : 0 }
 
     var body: some View {
-        Motion(rate: 60, isRunning: isRunning) { time in
+        Motion(rate: 40, isRunning: isRunning) { time in
             Canvas { context, size in draw(&context, size, odometer.advance(to: time, speed: pace), time) }
         }
         .accessibilityHidden(true)
     }
 
     private func draw(_ context: inout GraphicsContext, _ size: CGSize, _ travel: Double, _ time: Double) {
+        let glow = context.fixed(Theme.glow), counter = context.fixed(Theme.counter)
         let middle = CGPoint(x: size.width / 2, y: size.height / 2), tall = size.height * 0.46, wide = tall * 0.30
         let gate = CGRect(x: middle.x - wide, y: middle.y - tall, width: wide * 2, height: tall * 2)
         func half(_ isFront: Bool) -> Path {
@@ -166,10 +167,10 @@ struct FlowTunnel: View {
             for lamp in 0..<14 {
                 let angle = (Double(lamp) + 0.5) / 14 * .pi - .pi / 2, side: Double = isFront ? 1 : -1
                 let place = CGPoint(x: middle.x + cos(angle) * wide * side, y: middle.y + sin(angle) * tall), level = isRunning ? 0.45 + 0.55 * sin(time * 5 + Double(lamp) * 0.9) : 0.2
-                context.fill(Path(ellipseIn: CGRect(x: place.x - 1.8, y: place.y - 1.8, width: 3.6, height: 3.6)), with: .color(Theme.glow.opacity(max(0.15, level))))
+                context.fill(Path(ellipseIn: CGRect(x: place.x - 1.8, y: place.y - 1.8, width: 3.6, height: 3.6)), with: .color(glow.opacity(max(0.15, level))))
             }
         }
-        context.fill(Path(ellipseIn: gate.insetBy(dx: -wide * 2.4, dy: -tall * 0.25)), with: .radialGradient(Gradient(colors: [Theme.glow.opacity(isRunning ? 0.26 : 0.08), .clear]), center: middle, startRadius: 0, endRadius: tall * 1.1))
+        context.fill(Path(ellipseIn: gate.insetBy(dx: -wide * 2.4, dy: -tall * 0.25)), with: .radialGradient(Gradient(colors: [glow.opacity(isRunning ? 0.26 : 0.08), .clear]), center: middle, startRadius: 0, endRadius: tall * 1.1))
         ring(false)
 
         var noise = Steady(23)
@@ -180,7 +181,7 @@ struct FlowTunnel: View {
             let squeeze = 0.17 + 0.83 * pow(abs(2 * part - 1), 1.5)
             let place = CGPoint(x: part * size.width, y: middle.y + lane * squeeze * size.height * 0.42)
             // The Mac is on the left, in its cold light; the device on the right, in the warm one.
-            let color = part < 0.5 ? Theme.counter : Theme.glow, fade = min(1, sin(way * .pi) * 2.2), length = (5 + 22 * min(1, pace * 2.4)) * (0.5 + weight), thick = 1.2 + weight * 1.8
+            let color = part < 0.5 ? counter : glow, fade = min(1, sin(way * .pi) * 2.2), length = (5 + 22 * min(1, pace * 2.4)) * (0.5 + weight), thick = 1.2 + weight * 1.8
             let streak = CGRect(x: isUpload ? place.x - length : place.x, y: place.y - thick / 2, width: length, height: thick)
             let ends = [color.opacity(0), color.opacity((0.35 + weight * 0.65) * fade)]
             context.fill(Path(roundedRect: streak, cornerRadius: thick / 2), with: .linearGradient(Gradient(colors: isUpload ? ends : ends.reversed()), startPoint: CGPoint(x: streak.minX, y: 0), endPoint: CGPoint(x: streak.maxX, y: 0)))
@@ -192,7 +193,7 @@ struct FlowTunnel: View {
                 for (place, thick, reach, color) in bright { layer.fill(Path(ellipseIn: CGRect(x: place.x - thick * reach / 2, y: place.y - thick * reach / 2, width: thick * reach, height: thick * reach)), with: .color(color.opacity(0.9))) }
             }
         }
-        for (place, thick, _, _) in bright { context.fill(Path(ellipseIn: CGRect(x: place.x - thick * 0.7, y: place.y - thick * 0.7, width: thick * 1.4, height: thick * 1.4)), with: .color(scheme == .dark ? .white.opacity(0.95) : Theme.glow)) }
+        for (place, thick, _, _) in bright { context.fill(Path(ellipseIn: CGRect(x: place.x - thick * 0.7, y: place.y - thick * 0.7, width: thick * 1.4, height: thick * 1.4)), with: .color(scheme == .dark ? .white.opacity(0.95) : glow)) }
         ring(true)
     }
 }

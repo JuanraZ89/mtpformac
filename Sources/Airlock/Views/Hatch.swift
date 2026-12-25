@@ -13,7 +13,7 @@ struct Hatch: View, Animatable {
     private static let blades = 9
 
     var body: some View {
-        Motion { time in
+        Motion(rate: mood == .waiting ? 20 : 30) { time in
             Canvas { context, size in draw(&context, size, time) }
         }
         .aspectRatio(1, contentMode: .fit)

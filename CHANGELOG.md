@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+- What moves takes less processor time, and none when nobody is looking.
+
 ## 0.9.0
 
 First public version.

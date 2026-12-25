@@ -10,9 +10,21 @@ import SwiftUI
 
     private init() {
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeOcclusionStateNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { Stage.shared.isVisible = NSApp.occlusionState.contains(.visible) }
+            MainActor.assumeIsolated { Stage.shared.look() }
         }
+        // An app that starts hidden never changes, so nobody would tell.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.look() }
     }
+
+    private func look() {
+        let isVisible = NSApp.occlusionState.contains(.visible)
+        if isVisible != self.isVisible { self.isVisible = isVisible }
+    }
+}
+
+extension GraphicsContext {
+    /// The colour as it is right now. A canvas uses each of them hundreds of times per picture, and asking the theme every time is slow.
+    public func fixed(_ color: Color) -> Color { Color(color.resolve(in: environment)) }
 }
 
 /// Draws its content again and again with the time in seconds. It stands still for people who asked for less motion.
