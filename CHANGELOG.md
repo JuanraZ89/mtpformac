@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.2
+
+- Tells you when there is a new version and what is new in it, and installs it with one click.
+- Installs them by itself only if you choose so, there or in Settings.
+
 ## 0.9.1
 
 - What moves takes less processor time, and none when nobody is looking.

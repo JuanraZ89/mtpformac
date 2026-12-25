@@ -1,6 +1,6 @@
 # Releasing
 
-Installed copies look at `releases/latest/download/appcast.xml` every six hours, download the new version, check its signature, and put it in place when the app quits. So a release reaches everybody, and cannot be taken back: only followed by another one.
+Installed copies look at `releases/latest/download/appcast.xml` every six hours. They show what is new and wait for a click, or, where “Update by itself” is on, download it and put it in place when the app quits. So a release reaches everybody, and cannot be taken back: only followed by another one.
 
 1. Raise `VERSION`, and say what is new in `CHANGELOG.md` under `## <version>`. People read it in the app.
 2. Commit and push to `main`.
@@ -8,6 +8,17 @@ Installed copies look at `releases/latest/download/appcast.xml` every six hours,
 4. `scripts/release.sh --publish` does it again and publishes the GitHub release.
 
 The build number is the number of commits, and Sparkle only installs a higher one: never rewrite the history of `main`.
+
+## Trying the updater
+
+A copy with a lower build number takes the version that is published, without a click, and stays closed afterwards:
+
+```bash
+BUILD_NUMBER=0 scripts/bundle.sh --release
+build/Airlock.app/Contents/MacOS/Airlock --take-updates
+```
+
+Run `scripts/bundle.sh` again when you are done.
 
 ## Keys
 

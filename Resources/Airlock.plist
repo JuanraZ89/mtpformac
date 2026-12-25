@@ -18,7 +18,7 @@
 	<key>NSHumanReadableCopyright</key><string>MIT License</string>
 	<key>SUEnableAutomaticChecks</key><true/>
 	<key>SUAllowsAutomaticUpdates</key><true/>
-	<key>SUAutomaticallyUpdate</key><true/>
+	<key>SUAutomaticallyUpdate</key><false/>
 	<key>SUScheduledCheckInterval</key><integer>21600</integer>
 	<key>NSHighResolutionCapable</key><true/>
 	<key>NSPrincipalClass</key><string>NSApplication</string>

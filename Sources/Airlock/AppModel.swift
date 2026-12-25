@@ -35,9 +35,10 @@ enum SettingKey {
     enum ViewMode: String { case list, grid }
 
     enum Sheet: Identifiable {
-        case newFolder, rename(Entry), delete([Entry]), conflicts(Transfer), sync(Entry), syncPreview(SyncPair, TransferPlan)
+        case update, newFolder, rename(Entry), delete([Entry]), conflicts(Transfer), sync(Entry), syncPreview(SyncPair, TransferPlan)
         var id: String {
             switch self {
+            case .update: "update"
             case .newFolder: "new"
             case .rename: "rename"
             case .delete: "delete"

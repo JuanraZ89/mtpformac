@@ -2,6 +2,8 @@ import AppKit
 
 /// A made-up phone to look around in without plugging anything in.
 enum DemoContent {
+    static let release = Updater.Release(version: "1.0", notes: ["Copies start sooner on phones with a lot of photos.", "The files of a camera are grouped by day.", "Fixes a copy that never ended on some cables."])
+
     static func make() throws -> URL {
         let files = FileManager.default
         let root = files.temporaryDirectory.appendingPathComponent("airlock-demo-4/Pixel 11")

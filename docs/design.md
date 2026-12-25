@@ -22,6 +22,6 @@ scripts/snapshots.sh Airlock OUT files copy settings
 SNAPSHOT_FLAGS="--light --language es --size 1240x820" scripts/snapshots.sh Airlock OUT files
 ```
 
-Scenes: `empty`, `blocked`, `docking`, `files`, `grid`, `camera`, `mac`, `search`, `settings`, `copy`, `copying`, `delete`, `rename`, `sync`. They are in `main.swift`. `mac` shows your own folders: do not publish it.
+Scenes: `empty`, `blocked`, `docking`, `files`, `grid`, `camera`, `mac`, `search`, `settings`, `update`, `copy`, `copying`, `delete`, `rename`, `sync`. They are in `main.swift`. `mac` shows your own folders: do not publish it.
 
 The icon is drawn with the app's own `Hatch`: `scripts/icon.sh` makes it again.

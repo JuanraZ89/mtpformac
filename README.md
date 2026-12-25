@@ -17,7 +17,7 @@ macOS cannot open an Android phone or a console that speaks MTP. Airlock can, wi
 - **Takes the device back from macOS**, whose own camera importer grabs phones as soon as they are plugged in.
 - **Can check every copy**, reading it back from the device.
 
-Dark and light, English and Spanish, and it updates by itself.
+Dark and light, English and Spanish. It tells you when there is a new version, and can install them by itself.
 
 ![A copy in progress](docs/images/copy.png)
 
@@ -28,7 +28,7 @@ You need macOS 15 or later on Apple silicon.
 1. Download the zip from the [latest release](https://github.com/ounce-jailbreak/airlock/releases/latest), open it, and move Airlock to Applications.
 2. Open it. The app is not notarized by Apple, so macOS will refuse the first time: go to **System Settings › Privacy & Security** and choose **Open Anyway**.
 
-That is only once. From then on new versions install by themselves, each one checked against the key inside the app. You can turn that off in Settings.
+That is only once. The app tells you when there is a new version, shows what is new, and installs it with one click, after checking it against the key inside the app. Turn on “Update by itself”, there or in Settings, and it will not ask again.
 
 ## Connect something
 

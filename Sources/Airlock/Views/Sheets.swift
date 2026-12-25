@@ -7,6 +7,7 @@ struct SheetView: View {
 
     var body: some View {
         switch sheet {
+        case .update: UpdateSheet()
         case .newFolder: NameDialog(title: t("New folder"), button: t("Create"), initial: "") { model.makeFolder($0) }
         case .rename(let entry): NameDialog(title: t("Rename"), button: t("Rename"), initial: entry.object.name) { model.rename(entry, to: $0) }
         case .delete(let entries): DeleteDialog(entries: entries) { model.delete(entries) }

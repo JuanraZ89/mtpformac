@@ -26,6 +26,10 @@ MainActor.assumeIsolated {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Appearance.applySaved()
+        Updater.shared.present = { isShown in
+            guard let model = Self.model else { return }
+            if isShown { if model.sheet == nil { model.sheet = .update } } else if case .update = model.sheet { model.sheet = nil }
+        }
         Updater.shared.start()
         guard let model = Self.model else { return }
         Self.promises = PromiseKeeper(model: model)
@@ -134,6 +138,7 @@ private struct SnapshotRoot: View {
             }, { if name == "copy" { model.page = .transfers } }, {}]
         case "delete": return [start, { model.sheet = .delete(Array(model.rows.prefix(2))) }]
         case "rename": return [start, { model.sheet = .rename(model.rows[0]) }]
+        case "update": return [start, { Updater.shared.pretend(.found, DemoContent.release); model.sheet = .update }]
         case "sync": return [start, { model.sheet = .sync(model.rows[0]) }]
         default: return [start, {}]
         }

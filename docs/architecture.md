@@ -24,7 +24,7 @@ Airlock (app)      AirlockCLI (terminal)
 - `TransferQueue` copies one thing after another, because MTP does one thing at a time. A cable that comes loose pauses the queue; paths are kept instead of handles, which change when the device comes back.
 - `MacBrowser` is the Mac's side of the window, and `PromiseKeeper` the files dragged out of it: the Finder says where they land and they are copied then.
 - `DemoContent` makes the phone of **Help › Try it without a device**, in a temporary folder.
-- `Updater` wraps Sparkle. Without `SUFeedURL` in Info.plist, as in builds made by hand, it does nothing.
+- `Updater` is Sparkle with our own dialog, `UpdateSheet`. Each version interrupts once and then waits in the sidebar. Without `SUFeedURL` in Info.plist, as in builds made by hand, it does nothing.
 
 Views only read the model and call its methods.
 
