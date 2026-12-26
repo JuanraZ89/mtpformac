@@ -21,6 +21,26 @@ Dark and light, English and Spanish. It tells you when there is a new version, a
 
 ![A copy in progress](docs/images/copy.png)
 
+## Compared with OpenMTP
+
+[OpenMTP](https://github.com/ganeshrvel/openmtp) is the best known open source MTP app for the Mac. This is what Airlock does differently, checked against OpenMTP 3.3.0 and its source in December 2026.
+
+| | Airlock | OpenMTP |
+| --- | --- | --- |
+| Built with | Swift, a native Mac app | Electron |
+| Installed size | 6.5 MB | 351 MB |
+| A copy that was cut short | Goes on where it stopped | Starts again ([#453](https://github.com/ganeshrvel/openmtp/issues/453), [#465](https://github.com/ganeshrvel/openmtp/issues/465)) |
+| Files that are already there | Leaves the same ones alone; replace, keep both or skip the rest | Asks once, then replaces them all |
+| macOS holding on to the phone | Takes it back by itself | Not yet ([#483](https://github.com/ganeshrvel/openmtp/issues/483)) |
+| Folders in sync | Yes | Not yet ([#2](https://github.com/ganeshrvel/openmtp/issues/2)) |
+| Thumbnails | Yes | Not yet ([#144](https://github.com/ganeshrvel/openmtp/issues/144)) |
+| Contents of a ZIP, straight to the device | Yes | No |
+| Reading each copy back to check it | Optional | No |
+| Search in the whole device | Yes | No |
+| Languages | English and Spanish | English |
+
+Where OpenMTP is ahead: years of use with a great many devices, Intel Macs and older versions of macOS, and Apple's notarization. Speed is not in the table because it has not been measured on the same device yet.
+
 ## Install
 
 You need macOS 15 or later on Apple silicon.

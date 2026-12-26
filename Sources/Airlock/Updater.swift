@@ -30,7 +30,7 @@ import SwiftUI
     @ObservationIgnored private var expected = 0.0
     @ObservationIgnored private var received = 0.0
     private static let announcedKey = "announcedVersion"
-    /// To try the whole way without a hand on the mouse: takes what it finds, and stays closed afterwards.
+    /// To try the whole way without a hand on the mouse: takes what it finds.
     private static let takesUpdates = CommandLine.arguments.contains("--take-updates")
 
     var isAvailable: Bool { updater != nil }
@@ -84,16 +84,14 @@ import SwiftUI
         cancel?()
     }
 
-    func restart() { if let install { closeAndThen(install) } }
-
-    /// An app with a dialog open refuses to quit.
-    private func closeAndThen(_ action: @escaping () -> Void) {
-        present(false)
-        Task {
-            for _ in 0..<40 where NSApp.windows.contains(where: { $0.attachedSheet != nil }) { try? await Task.sleep(for: .milliseconds(50)) }
-            action()
-        }
+    func restart() {
+        guard let install else { return }
+        letGo()
+        install()
     }
+
+    /// An app with a dialog open refuses to quit, unless the dialog says otherwise.
+    private func letGo() { for window in NSApp.windows { window.preventsApplicationTerminationWhenModal = false } }
 
     // MARK: What there is
 
@@ -177,12 +175,18 @@ extension Updater: SPUUserDriver {
 
     func showReady(toInstallAndRelaunch reply: @escaping (SPUUserUpdateChoice) -> Void) {
         phase = .installing
-        closeAndThen { reply(.install) }
+        letGo()
+        reply(.install)
     }
 
-    /// Something may hold the app open, such as a question about work in progress. Then it can be asked to quit again.
+    /// The app is being asked to quit. Something may hold it open, such as a question about work in progress: then it can be asked again.
     func showInstallingUpdate(withApplicationTerminated isClosed: Bool, retryTerminatingApplication retry: @escaping () -> Void) {
-        if !isClosed { (phase, install) = (.ready, retry) }
+        guard !isClosed else { return }
+        install = retry
+        Task {
+            try? await Task.sleep(for: .seconds(4))
+            if phase == .installing { phase = .ready }
+        }
     }
 
     func showUpdateInstalledAndRelaunched(_ relaunched: Bool, acknowledgement: @escaping () -> Void) { acknowledgement() }
@@ -209,8 +213,6 @@ extension Updater: SPUUpdaterDelegate {
         install = nil
         if phase == .ready { phase = .idle }
     }
-
-    func updaterShouldRelaunchApplication(_ updater: SPUUpdater) -> Bool { !Self.takesUpdates }
 }
 
 // MARK: Where it shows

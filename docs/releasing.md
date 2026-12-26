@@ -11,7 +11,7 @@ The build number is the number of commits, and Sparkle only installs a higher on
 
 ## Trying the updater
 
-A copy with a lower build number takes the version that is published, without a click, and stays closed afterwards:
+A copy with a lower build number takes the version that is published and restarts into it, without a click:
 
 ```bash
 BUILD_NUMBER=0 scripts/bundle.sh --release
