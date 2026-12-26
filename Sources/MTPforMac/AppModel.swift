@@ -105,11 +105,19 @@ enum SettingKey {
     @ObservationIgnored private var forward: [[PathNode]] = []
     @ObservationIgnored private var loading: Task<Void, Never>?
     @ObservationIgnored private var connecting: Task<Void, Never>?
+    @ObservationIgnored private var watching: Task<Void, Never>?
+    @ObservationIgnored private var presence = Presence()
+    @ObservationIgnored private var isConnecting = false
+    @ObservationIgnored private var attempt = 0
+    /// How long the last folder took to read, in seconds.
+    @ObservationIgnored private var listingTime = 0.0
     @ObservationIgnored private var searching: Task<Void, Never>?
     @ObservationIgnored private let thumbnails = NSCache<NSString, NSImage>()
     private(set) var canGoBack = false
     private(set) var canGoForward = false
 
+    /// The one that is connected, or the one that could be.
+    var shown: DetectedDevice? { current ?? detected.first }
     var storage: Storage? { path.first.flatMap { node in storages.first { $0.id == node.folder.storage } } }
     var deviceKey: String { current.map { $0.serial.isEmpty ? $0.name : $0.serial } ?? "" }
     var selectedEntries: [Entry] { rows.filter { selection.contains($0.id) } }
@@ -123,35 +131,74 @@ enum SettingKey {
             connect(detected[0])
             return
         }
-        Discovery.monitor { [weak self] in MainActor.assumeIsolated { self?.devicesChanged() } }
-        devicesChanged()
+        Discovery.monitor { [weak self] in MainActor.assumeIsolated { self?.lookAround() } }
+        lookAround()
+        // Some devices say that they speak MTP a moment after being plugged in, and nobody tells when one that did not answer is ready.
+        watching = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(2), tolerance: .seconds(1))
+                guard let self else { return }
+                if connection != .ready { lookAround() }
+            }
+        }
+    }
+
+    /// Somebody came back to the window, or the Mac woke up.
+    func cameBack() {
+        guard watching != nil else { return }
+        if connection == .ready {
+            // Reading a folder with thousands of files again would make everything else wait.
+            if listingTime < 1.5 { refreshQuietly() }
+        } else {
+            presence.hurry()
+            lookAround()
+        }
     }
 
     func showDemo() {
         do {
             let root = try DemoContent.make()
-            disconnect()
+            forget()
+            presence.letGo(Discovery.devices().map(\.id))
             detected = [.simulated(root: root, isShowcase: true)]
             connect(detected[0])
         } catch { toast = Toast(error.localizedDescription, isError: true) }
     }
 
     /// Only for the pictures of the design.
-    func pretend(_ state: Connection) { connection = state }
+    func pretend(_ state: Connection, _ devices: [DetectedDevice] = []) { (connection, detected) = (state, devices) }
 
-    private func devicesChanged() {
+    /// Looks at what is plugged in, and connects or lets go as needed.
+    private func lookAround() {
         let found = Discovery.devices()
-        if let current, current.serial != "demo", !found.contains(where: { $0.id == current.id }) { disconnect() }
-        if current?.serial != "demo" { detected = found }
-        if current == nil, let first = detected.first { connect(first) }
+        let link: Presence.Link = switch connection {
+        case _ where isConnecting: .busy
+        case .none: .idle
+        case .connecting, .locked, .ready: .busy
+        case .inUse: .inUse
+        case .failed: .failed
+        }
+        let action = presence.next(found: found, current: current, link: link, takesOver: UserDefaults.standard.bool(forKey: SettingKey.takeOver))
+        if current?.isSimulated != true || action != .stay, detected != found { detected = found }
+        switch action {
+        case .stay: break
+        case .forget: forget()
+        case .connect(let target, let quietly): connect(target, quietly: quietly)
+        }
     }
 
-    func connect(_ target: DetectedDevice, forcing: Bool = false) {
+    /// Quietly means that nobody asked: what is on screen stays until it works.
+    func connect(_ target: DetectedDevice, forcing: Bool = false, quietly: Bool = false) {
         connecting?.cancel()
         teardown()
+        presence.choose(target.id)
         current = target
-        connection = .connecting(target.name)
+        if !quietly { connection = .connecting(target.name) }
+        isConnecting = true
+        attempt += 1
+        let mine = attempt
         connecting = Task {
+            defer { if mine == attempt { isConnecting = false } }
             do {
                 if let owner = target.owner, target.isHeldBySystem, !forcing, !UserDefaults.standard.bool(forKey: SettingKey.takeOver) {
                     throw MTPError.inUse(by: owner)
@@ -165,10 +212,13 @@ enum SettingKey {
                     try await Task.sleep(for: .seconds(1.5))
                     storages = try await device.storages()
                 }
+                guard !Task.isCancelled else { return }
                 self.storages = storages
                 pins = Self.load([[String]].self, "pins.\(deviceKey)") ?? []
                 pairs = Self.load([SyncPair].self, "pairs.\(deviceKey)") ?? []
                 connection = .ready
+                isConnecting = false
+                presence.connected()
                 device.observeChanges { [weak self] in Task { @MainActor in self?.deviceChangedByItself() } }
                 show([PathNode(name: storages[0].name, folder: storages[0].root)])
                 if page == .files { page = .overview }
@@ -177,20 +227,36 @@ enum SettingKey {
                 await findShortcuts()
             } catch is CancellationError {
             } catch let error as MTPError {
-                if error == .cancelled { return }
-                if case .inUse(let owner) = error { connection = .inUse(owner ?? t("Another program")) } else { connection = .failed(error.localizedDescription) }
-            } catch { connection = .failed(error.localizedDescription) }
+                if error == .cancelled || Task.isCancelled { return }
+                if case .inUse(let owner) = error { couldNotConnect(.inUse(owner ?? t("Another program"))) } else { couldNotConnect(.failed(error.localizedDescription)) }
+            } catch { couldNotConnect(.failed(error.localizedDescription)) }
         }
     }
 
-    func retry() {
-        devicesChanged()
-        if let target = detected.first(where: { $0.id == current?.id }) ?? detected.first { connect(target, forcing: true) }
+    private func couldNotConnect(_ state: Connection) {
+        presence.failed()
+        device?.disconnect()
+        device = nil
+        if connection != state { connection = state }
     }
 
-    /// Lets go of the device, so it can be unplugged or used by another program.
+    /// Somebody wants it now.
+    func retry() {
+        let found = Discovery.devices()
+        if detected != found { detected = found }
+        if let target = found.first(where: { $0.id == current?.id }) ?? found.first { connect(target, forcing: true) } else { forget() }
+    }
+
+    /// Lets go of the device, so it can be unplugged or used by another program. It does not come back until somebody asks.
     func disconnect() {
+        if let current { if current.isSimulated { detected = [] } else { presence.letGo([current.id]) } }
+        forget()
+    }
+
+    private func forget() {
         connecting?.cancel()
+        attempt += 1
+        isConnecting = false
         teardown()
         current = nil
         connection = .none
@@ -231,12 +297,8 @@ enum SettingKey {
         if error == .cancelled { return }
         toast = Toast(error.localizedDescription, isError: true)
         if error.endsConnection, connection == .ready {
-            let last = current
-            teardown()
-            current = nil
-            connection = .none
-            // The console may only have restarted its USB side.
-            if let last, last.serial != "demo" { Task { try? await Task.sleep(for: .seconds(1)); devicesChanged() } }
+            // If the console only restarted its USB side, the next look around finds it again.
+            forget()
         }
     }
 
@@ -247,7 +309,7 @@ enum SettingKey {
         pendingRefresh = Task {
             try? await Task.sleep(for: .seconds(0.8))
             guard !Task.isCancelled else { return }
-            refresh()
+            refreshQuietly()
         }
     }
 
@@ -322,12 +384,28 @@ enum SettingKey {
     }
 
     func refresh() {
+        guard connection == .ready else { return retry() }
         listings = [:]
-        load()
-        Task { if let device, let fresh = try? await device.storages(), !fresh.isEmpty { storages = fresh } }
+        if showsSearchResults { searchEverywhere() } else { load() }
+        refreshTheRest()
     }
 
-    private func load(selecting name: String? = nil) {
+    /// The same without emptying the list or losing the selection, for when nobody asked.
+    func refreshQuietly() {
+        guard connection == .ready, !transfers.isBusy, !isLoading, !isSearching else { return }
+        listings = [:]
+        if !showsSearchResults { load(quietly: true) }
+        refreshTheRest()
+    }
+
+    private func refreshTheRest() {
+        Task {
+            if let device, let fresh = try? await device.storages(), !fresh.isEmpty, fresh != storages { storages = fresh }
+            if page == .overview { await findLatest() }
+        }
+    }
+
+    private func load(selecting name: String? = nil, quietly: Bool = false) {
         guard let device, let folder = path.last?.folder else { return }
         loading?.cancel()
         loadError = nil
@@ -339,11 +417,14 @@ enum SettingKey {
             isLoading = false
             return
         }
-        entries = []
-        arrange()
-        isLoading = true
+        if !quietly {
+            entries = []
+            arrange()
+            isLoading = true
+        }
         loading = Task {
             do {
+                let start = Date()
                 let objects = try await device.list(folder) { partial, _ in
                     Task { @MainActor [weak self] in
                         // Slow devices fill the list little by little.
@@ -354,14 +435,16 @@ enum SettingKey {
                 }
                 guard !Task.isCancelled, path.last?.folder == folder else { return }
                 listings[folder] = objects
-                entries = objects.map { Entry(object: $0, parent: parent) }
+                listingTime = Date().timeIntervalSince(start)
                 isLoading = false
+                if quietly, entries.map(\.object) == objects { return }
+                entries = objects.map { Entry(object: $0, parent: parent) }
                 arrange()
                 select(name)
             } catch {
                 guard !Task.isCancelled else { return }
                 isLoading = false
-                loadError = error.localizedDescription
+                if !quietly { loadError = error.localizedDescription }
                 if (error as? MTPError)?.endsConnection == true { report(error) }
             }
         }
@@ -380,7 +463,7 @@ enum SettingKey {
     }
 
     /// The device's contents changed under these folders (nil: anywhere).
-    func contentsChanged() { refresh() }
+    func contentsChanged() { refreshQuietly() }
 
     // MARK: Order, filter and search
 
@@ -722,7 +805,7 @@ enum FileKind {
         case "txt", "md", "log", "csv", "ini", "cfg", "conf": .text
         case "json", "xml", "js", "py", "lua", "html", "css", "yml", "yaml", "toml", "sh", "rb": .code
         case "apk", "xapk", "apks", "exe", "dmg", "nro", "ovl": .app
-        case "nsp", "xci", "nsz", "gba", "nds", "sfc", "iso", "rom", "sav": .game
+        case "nsp", "xci", "nsz", "nup", "gba", "nds", "sfc", "iso", "rom", "sav": .game
         default: .other
         }
     }

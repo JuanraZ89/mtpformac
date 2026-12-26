@@ -22,6 +22,6 @@ scripts/snapshots.sh MTPforMac OUT overview files copy
 SNAPSHOT_FLAGS="--light --language es --size 1240x820" scripts/snapshots.sh MTPforMac OUT overview
 ```
 
-Scenes: `empty`, `blocked`, `docking`, `overview`, `home` (the overview while something is copied), `files`, `grid`, `camera`, `mac`, `search`, `settings`, `update`, `copy`, `copying`, `delete`, `rename`, `sync`. They are in `main.swift`. `mac` shows your own folders: do not publish it.
+Scenes: `empty`, `released`, `blocked`, `docking`, `overview`, `home` (the overview while something is copied), `files`, `grid`, `camera`, `mac`, `search`, `settings`, `update`, `copy`, `copying`, `delete`, `rename`, `sync`. They are in `main.swift`. `mac` shows your own folders: do not publish it.
 
 The icon is drawn with the app's own `DeviceScene`: `scripts/icon.sh` makes it again.

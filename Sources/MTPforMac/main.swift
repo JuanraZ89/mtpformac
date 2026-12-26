@@ -34,7 +34,10 @@ MainActor.assumeIsolated {
         guard let model = Self.model else { return }
         Self.promises = PromiseKeeper(model: model)
         model.start(simulating: Snapshot.argument("--demo").map { URL(fileURLWithPath: $0) })
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in MainActor.assumeIsolated { model.cameBack() } }
     }
+
+    func applicationDidBecomeActive(_ notification: Notification) { Self.model?.cameBack() }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { Self.model?.transfers.isBusy != true }
 
@@ -125,6 +128,7 @@ private struct SnapshotRoot: View {
     static func steps(_ name: String, _ model: AppModel) -> [() -> Void] {
         if name == "empty" { return [{}] }
         if name == "blocked" { return [{ model.pretend(.inUse("ptpcamerad")) }] }
+        if name == "released" { return [{ model.pretend(.none, [.simulated(root: URL(fileURLWithPath: "/"), name: "Pixel 11")]) }] }
         if name == "docking" { return [{ model.pretend(.connecting("Switch 2")) }, {}] }
         let start: () -> Void = { model.showsMac = false; model.viewMode = .list; model.showDemo() }
         switch name {

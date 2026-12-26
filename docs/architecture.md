@@ -22,6 +22,7 @@ MTP for Mac (app)      MTPforMacCLI (terminal)
 
 - `AppModel` holds the state: the connection, the folder on screen, the selection, places and synced folders. Everything on the main actor.
 - `OverviewPage` is the first thing after connecting. The latest photos are read from there, and only while it is on screen, because a camera folder can take long.
+- `Presence`, in `MTPKit`, decides when to connect, wait, try again or let go. It only thinks, and `PresenceTests` goes through every case. `AppModel` asks it when USB changes, every two seconds while nothing is connected, and when somebody comes back to the window.
 - `TransferQueue` copies one thing after another, because MTP does one thing at a time. A cable that comes loose pauses the queue; paths are kept instead of handles, which change when the device comes back.
 - `MacBrowser` is the Mac's side of the window, and `PromiseKeeper` the files dragged out of it: the Finder says where they land and they are copied then.
 - `DemoContent` makes the phone of **Help › Try it without a device**, in a temporary folder.

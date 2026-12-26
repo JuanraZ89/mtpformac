@@ -16,6 +16,7 @@ public struct DetectedDevice: Sendable, Identifiable, Hashable {
     /// A folder on this Mac that plays the part of a device.
     var simulatedRoot: URL?
     var isShowcase = false
+    public var isSimulated: Bool { simulatedRoot != nil }
 
     /// Apple's camera helpers grab anything that looks like a camera, and start again by themselves when needed.
     public var isHeldBySystem: Bool { owner.map { ["ptpcamerad", "mscamerad-xpc", "mscamerad", "icdd"].contains($0) } ?? false }
@@ -50,6 +51,8 @@ public enum Discovery {
             let current = devices().first { $0.id == device.id }
             guard let current else { throw MTPError.disconnected }
             if let owner = current.owner {
+                // Ours, and still saying goodbye: it takes a moment.
+                if current.ownerPID == getpid() { lastError = .inUse(by: nil); try await Task.sleep(for: .milliseconds(250)); continue }
                 guard current.isHeldBySystem, current.ownerPID > 0 else { throw MTPError.inUse(by: owner) }
                 kill(current.ownerPID, SIGTERM)
                 try await Task.sleep(for: .milliseconds(60))

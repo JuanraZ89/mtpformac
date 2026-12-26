@@ -48,7 +48,7 @@ struct Sidebar: View {
             Color.clear.frame(height: titleBarHeight - 6)
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
-                    SidebarRow(DeviceArt.Kind(model.current).symbol, t("Overview"), isSelected: isHome) { model.page = .overview }.padding(.bottom, 10)
+                    SidebarRow(DeviceArt.Kind(model.shown).symbol, t("Overview"), isSelected: isHome) { model.page = .overview }.padding(.bottom, 10)
                     if model.connection == .ready {
                         ForEach(model.storages) { storage in
                             SidebarRow("internaldrive", storage.name, isSelected: model.page == .files && model.path.count == 1 && model.storage?.id == storage.id) { model.open(storage) } trailing: {
@@ -122,7 +122,7 @@ private struct DeviceCard: View {
             HStack(spacing: 9) {
                 Circle().fill(light).frame(width: 7, height: 7).glow(light, radius: 5, 0.9)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(model.device?.name ?? model.current?.name ?? t("No device")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
+                    Text(model.device?.name ?? model.shown?.name ?? t("No device")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
                     Text(detail).font(.system(size: 11.5)).foregroundStyle(Theme.secondary)
                 }
                 .lineLimit(1)
@@ -152,7 +152,7 @@ private struct DeviceCard: View {
 
     private var detail: String {
         switch model.connection {
-        case .none: return t("Waiting for USB")
+        case .none: return model.detected.isEmpty ? t("Waiting for USB") : t("Not connected")
         case .connecting: return t("Connecting…")
         case .locked: return t("Locked")
         case .inUse: return t("In use")
@@ -184,7 +184,7 @@ struct ConnectionPage: View {
             GeometryReader { area in
                 // Over the words, whatever is left.
                 let sky = 1 - (isWaiting ? 250 : 180 + bottom(area.size)) / area.size.height
-                DeviceScene(kind: isWaiting ? nil : DeviceArt.Kind(model.current), isAwake: false, isAlarmed: look.isAlarmed, center: UnitPoint(x: 0.565, y: sky * 0.40), size: sky * 0.57, floor: sky - 0.09)
+                DeviceScene(kind: isWaiting ? nil : DeviceArt.Kind(model.shown), isAwake: false, isAlarmed: look.isAlarmed, center: UnitPoint(x: 0.565, y: sky * 0.40), size: sky * 0.57, floor: sky - 0.09)
                     .animation(.easeInOut(duration: 0.7), value: isWaiting)
             }
             GeometryReader { area in words.padding(.bottom, bottom(area.size)).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom) }
@@ -203,6 +203,7 @@ struct ConnectionPage: View {
             .contentTransition(.opacity)
             Group {
                 switch model.connection {
+                case .none where !model.detected.isEmpty: Button(t("Connect")) { model.retry() }.buttonStyle(.action(.primary, large: true))
                 case .none, .ready: steps
                 case .connecting: EmptyView()
                 case .locked: ProgressView().controlSize(.small)
@@ -215,11 +216,11 @@ struct ConnectionPage: View {
         .padding(.horizontal, 28)
     }
 
-    private var isWaiting: Bool { model.connection == .none }
+    private var isWaiting: Bool { model.connection == .none && model.detected.isEmpty }
 
     private var look: (title: String, detail: String?, isAlarmed: Bool) {
         switch model.connection {
-        case .none: (t("Plug in a phone or a console"), nil, false)
+        case .none: (model.detected.first?.name ?? t("Plug in a phone or a console"), nil, false)
         case .ready: (model.device?.name ?? "", nil, false)
         case .connecting(let name): (t("Connecting \(name)…"), nil, false)
         case .locked: (t("Unlock the device"), t("If it already is, tap its USB notification and choose “File transfer”."), false)

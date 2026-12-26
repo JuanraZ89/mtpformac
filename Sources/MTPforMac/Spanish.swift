@@ -11,6 +11,7 @@ let appSpanish: [String: String] = [
     "Close that program and try again.": "Cierra ese programa y vuelve a intentarlo.",
     "It has not been possible to connect": "No se ha podido conectar",
     "Free it and connect": "Liberar y conectar",
+    "Connect": "Conectar",
     "Try again": "Volver a intentar",
     "Unlock it, tap the USB notification and choose “File transfer”.": "Desbloquéalo, toca el aviso de USB y elige «Transferencia de archivos».",
     "Open the program that works as an MTP server on the console.": "Abre en la consola el programa que hace de servidor MTP.",

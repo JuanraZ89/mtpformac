@@ -14,6 +14,7 @@ macOS cannot open an Android phone or a console that speaks MTP. MTP for Mac can
 - **Copies the contents of a ZIP** without unpacking it first, which is much faster for thousands of small files.
 - **Keeps folders in sync**, from the device to the Mac or the other way round. It never deletes anything.
 - **Shows the device and its latest photos** as soon as you plug it in, with thumbnails, Quick Look, and a search through all of it.
+- **Finds the device by itself**, whether it was already there or you plug it in later, and tries again when it does not answer at first.
 - **Takes the device back from macOS**, whose own camera importer grabs phones as soon as they are plugged in.
 - **Can check every copy**, reading it back from the device.
 
@@ -63,7 +64,7 @@ That is only once. The app tells you when there is a new version, shows what is 
 If nothing shows up, try another cable: many only charge. Nothing at hand? **Help › Try it without a device** opens a made-up phone.
 
 > [!NOTE]
-> The protocol is tested against a simulated device that speaks real MTP, packet by packet. Real devices each have their own quirks, and few have been tried yet. If yours misbehaves, please [open an issue](https://github.com/ounce-jailbreak/mtpformac/issues) with its model.
+> The protocol is tested against a simulated device that speaks real MTP, packet by packet. Real devices each have their own quirks, and so far the only one tried is a Switch 2. If yours misbehaves, please [open an issue](https://github.com/ounce-jailbreak/mtpformac/issues) with its model.
 
 ## From the terminal
 
