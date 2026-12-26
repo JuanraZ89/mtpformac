@@ -12,10 +12,17 @@ import SwiftUI
                 let pixels = CGFloat(size * scale), canvas: CGFloat = pixels <= 64 ? 128 : 256
                 let renderer = ImageRenderer(content: IconArt(isSmall: pixels <= 64).frame(width: canvas, height: canvas).environment(\.colorScheme, .dark))
                 renderer.scale = pixels / canvas
-                guard let image = renderer.cgImage, let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { throw CocoaError(.fileWriteUnknown) }
+                guard let image = renderer.cgImage.flatMap(light), let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { throw CocoaError(.fileWriteUnknown) }
                 try png.write(to: folder.appendingPathComponent("icon_\(size)x\(size)\(scale == 2 ? "@2x" : "").png"))
             }
         }
+    }
+
+    /// The renderer gives 16 bits per colour, which look the same as 8 and weigh four times more.
+    private static func light(_ image: CGImage) -> CGImage? {
+        guard let space = CGColorSpace(name: CGColorSpace.displayP3), let context = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return context.makeImage()
     }
 }
 
