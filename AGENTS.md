@@ -38,4 +38,4 @@ Run one suite at a time with `--filter`. There is no linter: match the code arou
 - **Real devices.** Do not write to one to try something: use `--demo FOLDER`, or `SimulatedDevice` in a test. A change in the protocol needs a test there.
 - **The `mac` scene** of the snapshots shows the folders of whoever runs it. Do not commit it.
 - **Releases** reach every installed copy by themselves. Do not run `scripts/release.sh --publish`, or rewrite the history of `main`, unless you were asked to. [docs/releasing.md](docs/releasing.md)
-- **Keys** are outside the repository, in `~/.config/airlock-release`. Never print, copy or commit them.
+- **Keys** are outside the repository, in `~/.config/mtpformac-release`. Never print, copy or commit them.

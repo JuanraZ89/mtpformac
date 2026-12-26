@@ -31,8 +31,7 @@ strip -x "$contents/MacOS/$NAME" 2>/dev/null
 ditto "$SPARKLE/Sparkle.framework" "$contents/Frameworks/Sparkle.framework"
 cp "Resources/$NAME.icns" "$contents/Resources/AppIcon.icns"
 cp -R Resources/es.lproj "$contents/Resources/es.lproj"; mkdir "$contents/Resources/en.lproj"
-# The first versions were called Airlock. The identifier stays, or those copies would not know that this is their update.
-sed -e "s/@NAME@/$NAME/g" -e "s/@TITLE@/$TITLE/g" -e "s/@ID@/com.juanraz89.airlock/g" -e "s/@VERSION@/$VERSION/g" -e "s/@BUILD@/$BUILD/g" "Resources/$NAME.plist" > "$contents/Info.plist"
+sed -e "s/@NAME@/$NAME/g" -e "s/@TITLE@/$TITLE/g" -e "s/@ID@/com.juanraz89.mtpformac/g" -e "s/@VERSION@/$VERSION/g" -e "s/@BUILD@/$BUILD/g" "Resources/$NAME.plist" > "$contents/Info.plist"
 if [[ $RELEASE == 1 ]]; then
   plutil -insert SUFeedURL -string "${FEED_URL:-$FEED}" "$contents/Info.plist"
   plutil -insert SUPublicEDKey -string "$(tr -d '[:space:]' < Resources/sparkle_public_key.txt)" "$contents/Info.plist"

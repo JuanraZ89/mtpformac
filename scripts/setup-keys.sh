@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Once per project, by whoever publishes: makes the signing certificate and the update key in ~/.config/airlock-release.
+# Once per project, by whoever publishes: makes the signing certificate and the update key in ~/.config/mtpformac-release.
 # Keep a copy somewhere safe. Without the update key, the copies already installed can never be updated again.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-KEYS="${RELEASE_KEYS:-$HOME/.config/airlock-release}"; NAME="Airlock Open Source"
+KEYS="${RELEASE_KEYS:-$HOME/.config/mtpformac-release}"; NAME="MTP for Mac Open Source"
 [[ -e "$KEYS" ]] && { echo "$KEYS already exists: nothing done." >&2; exit 1; }
 umask 077
 mkdir -p "$KEYS"

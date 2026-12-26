@@ -89,10 +89,6 @@ You need Xcode 16 or later. More in [docs](docs/architecture.md) and [CONTRIBUTI
 
 MTP for Mac connects to one place: this repository on GitHub, to look for new versions. No accounts, no analytics.
 
-## Formerly Airlock
-
-The first versions, 0.9.0 and 0.9.1, were called Airlock. They update to this one by themselves.
-
 ## Licence
 
 [MIT](LICENSE). It uses [Sparkle](https://sparkle-project.org) for updates.

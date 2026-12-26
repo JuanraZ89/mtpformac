@@ -22,7 +22,7 @@ Run `scripts/bundle.sh` again when you are done.
 
 ## Keys
 
-They are in `~/.config/airlock-release`, made once by `scripts/setup-keys.sh`, and never in the repository.
+They are in `~/.config/mtpformac-release`, made once by `scripts/setup-keys.sh`, and never in the repository.
 
 | File | What for | If it is lost |
 | --- | --- | --- |

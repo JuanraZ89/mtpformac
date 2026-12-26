@@ -2,7 +2,7 @@
 
 ## 0.10.0
 
-- Airlock is now called MTP for Mac.
+- A new name: MTP for Mac.
 - A new look: your device in the night sky, plugged into a cable of light where you see every copy fly.
 - A first page with what matters: free space, battery, cable, and your latest photos.
 - Blue is what comes to the Mac and pink what goes to the device, everywhere.
