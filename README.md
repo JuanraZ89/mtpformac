@@ -17,6 +17,7 @@ macOS cannot open an Android phone or a console that speaks MTP. MTP for Mac can
 - **Finds the device by itself**, whether it was already there or you plug it in later, and tries again when it does not answer at first.
 - **Takes the device back from macOS**, whose own camera importer grabs phones as soon as they are plugged in.
 - **Can check every copy**, reading it back from the device.
+- **Works with Claude**, if you let it: ask for your files in your own words.
 
 Dark and light, English and Spanish. It tells you when there is a new version, and can install them by itself.
 
@@ -65,6 +66,15 @@ If nothing shows up, try another cable: many only charge. Nothing at hand? **Hel
 
 > [!NOTE]
 > The protocol is tested against a simulated device that speaks real MTP, packet by packet. Real devices each have their own quirks, and so far the only one tried is a Switch 2. If yours misbehaves, please [open an issue](https://github.com/ounce-jailbreak/mtpformac/issues) with its model.
+
+## With Claude
+
+The app is also an [MCP](https://modelcontextprotocol.io) server, so Claude can list, find, read and copy the files of your device. It starts turned off.
+
+1. In **Settings › Claude**, choose what it can do: look and copy to the Mac, or everything.
+2. Press **Claude Code** or **Claude Desktop** to copy what each one needs, and paste it where the app says.
+
+Then ask: “copy this week's photos to my Mac”, “what takes the most space on the console?”. Copies show up in the app like any other. Claude leaves files that are already there alone unless told otherwise, asks you in the app before deleting, and cannot touch hidden folders or the Library of your Mac.
 
 ## From the terminal
 

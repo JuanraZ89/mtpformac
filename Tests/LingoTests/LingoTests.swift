@@ -86,6 +86,15 @@ import Testing
         #expect(Self.phrases(in: #"t(count, one: "1 file", many: "\(count) files")"#) == ["1 file", "%@ files"])
     }
 
+    /// A dictionary with the same key twice stops the app as soon as it opens.
+    @Test(arguments: ["MTPforMac", "MTPKit", "MTPforMacUI"])
+    func nothingIsTranslatedTwice(_ folder: String) throws {
+        let text = try String(contentsOf: Self.sources.appendingPathComponent(folder + "/Spanish.swift"), encoding: .utf8)
+        let keys = text.matches(of: #/(?m)^\s*"((?:[^"\\]|\\.)*)": /#).map { String($0.1) }
+        let repeated = Dictionary(grouping: keys) { $0 }.filter { $0.value.count > 1 }.keys.sorted()
+        #expect(!keys.isEmpty && repeated.isEmpty, "\(repeated)")
+    }
+
     @Test(arguments: [["MTPforMac", "MTPKit", "MTPforMacUI"]])
     func everythingIsInSpanish(_ folders: [String]) {
         let table = folders.map(Self.table).reduce(into: [:]) { $0.merge($1) { $1 } }

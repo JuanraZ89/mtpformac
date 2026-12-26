@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0
+
+- Claude can look at your device, find files in it and copy them, if you let it: Settings, Claude. It asks you before deleting anything.
+- A copy that goes on after the cable came loose respects what you chose for the files already there. Before, it replaced them even if you had chosen to keep both or to leave them.
+
 ## 0.10.1
 
 - A new name: MTP for Mac.

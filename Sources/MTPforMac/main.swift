@@ -6,7 +6,8 @@ import SwiftUI
 Lingo.shared.add(MTPforMacUISpanish.table)
 Lingo.shared.add(MTPSpanish.table)
 Lingo.shared.add(appSpanish)
-UserDefaults.standard.register(defaults: [SettingKey.takeOver: true])
+UserDefaults.standard.register(defaults: [SettingKey.takeOver: true, SettingKey.assistantAsks: true])
+if CommandLine.arguments.contains(AssistantRelay.argument) { AssistantRelay.run() }
 
 MainActor.assumeIsolated {
     if let folder = Snapshot.argument("--icon") {
@@ -23,6 +24,7 @@ MainActor.assumeIsolated {
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     static var model: AppModel?
     static var promises: PromiseKeeper?
+    static var assistant: Assistant?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Appearance.applySaved()
@@ -33,9 +35,13 @@ MainActor.assumeIsolated {
         Updater.shared.start()
         guard let model = Self.model else { return }
         Self.promises = PromiseKeeper(model: model)
+        Self.assistant = Assistant(model: model)
+        Self.assistant?.update()
         model.start(simulating: Snapshot.argument("--demo").map { URL(fileURLWithPath: $0) })
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in MainActor.assumeIsolated { model.cameBack() } }
     }
+
+    func applicationWillTerminate(_ notification: Notification) { Self.assistant?.stop() }
 
     func applicationDidBecomeActive(_ notification: Notification) { Self.model?.cameBack() }
 
@@ -143,6 +149,7 @@ private struct SnapshotRoot: View {
             return [start, { model.open(path: ["DCIM"]) }, {
                 model.download(model.rows, to: URL(fileURLWithPath: "/tmp/mtpformac-\(getpid())/Photos"))
             }, { if name == "copy" { model.page = .transfers } else if name == "home" { model.page = .overview } }, {}]
+        case "claude": return [start, { model.sheet = .assistantDelete(DeletionRequest(Array(model.rows.prefix(2)))) }]
         case "delete": return [start, { model.sheet = .delete(Array(model.rows.prefix(2))) }]
         case "rename": return [start, { model.sheet = .rename(model.rows[0]) }]
         case "update": return [start, { Updater.shared.pretend(.found, DemoContent.release); model.sheet = .update }]

@@ -21,7 +21,7 @@ fi
 
 swift build --build-tests 2>&1 | tail -1
 pids=(); logs="$(mktemp -d)"
-for suite in LingoTests MTPKitTests; do swift test --skip-build --filter "$suite" > "$logs/$suite.log" 2>&1 & pids+=($!); done
+for suite in LingoTests MCPKitTests MTPKitTests; do swift test --skip-build --filter "$suite" > "$logs/$suite.log" 2>&1 & pids+=($!); done
 for pid in "${pids[@]}"; do wait "$pid" || fail "Tests failed: $logs"; done
 echo "Tests passed."
 

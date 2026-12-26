@@ -11,6 +11,7 @@ struct SheetView: View {
         case .newFolder: NameDialog(title: t("New folder"), button: t("Create"), initial: "") { model.makeFolder($0) }
         case .rename(let entry): NameDialog(title: t("Rename"), button: t("Rename"), initial: entry.object.name) { model.rename(entry, to: $0) }
         case .delete(let entries): DeleteDialog(entries: entries) { model.delete(entries) }
+        case .assistantDelete(let request): AssistantDeleteDialog(request: request)
         case .conflicts(let item): ConflictDialog(model: model, item: item)
         case .sync(let entry): SyncDialog(model: model, entry: entry)
         case .syncPreview(let pair, let plan): SyncPreview(model: model, pair: pair, plan: plan)
@@ -62,6 +63,33 @@ private struct DeleteDialog: View {
             Button(t("Cancel")) { dismiss() }.buttonStyle(.action(.ghost)).keyboardShortcut(.cancelAction)
             Button(t("Delete")) { dismiss(); action() }.buttonStyle(.action(.danger))
         }
+    }
+}
+
+/// The person did not start this one, so it says exactly what would go.
+private struct AssistantDeleteDialog: View {
+    let request: DeletionRequest
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let entries = request.entries
+        Dialog(t(entries.count, one: "Claude wants to delete “\(entries[0].object.name)”", many: "Claude wants to delete \(entries.count) items"), width: 470) {
+            VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 5) {
+                    ForEach(entries.prefix(6)) { entry in
+                        Label(entry.path.joined(separator: "/"), systemImage: entry.object.isFolder ? "folder" : "doc").lineLimit(1).truncationMode(.middle).foregroundStyle(Theme.text)
+                    }
+                    if entries.count > 6 { Text(t("and \(entries.count - 6) more")) }
+                }
+                .font(.system(size: 12.5))
+                Text(t("The device has no Trash: this cannot be undone.") + (entries.contains { $0.object.isFolder } ? " " + t("Folders go with everything inside them.") : ""))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } buttons: {
+            Button(t("Do not delete")) { dismiss() }.buttonStyle(.action(.ghost)).keyboardShortcut(.cancelAction)
+            Button(t("Delete")) { request.answer(true); dismiss() }.buttonStyle(.action(.danger))
+        }
+        .onDisappear { request.answer(false) }
     }
 }
 

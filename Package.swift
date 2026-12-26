@@ -9,15 +9,17 @@ let package = Package(
         .target(name: "Lingo"),
         .target(name: "MTPforMacUI", dependencies: ["Lingo"]),
         .target(name: "USBBridge", linkerSettings: [.linkedFramework("IOKit"), .linkedFramework("IOUSBHost")]),
+        .target(name: "MCPKit"),
         .target(name: "MTPKit", dependencies: ["USBBridge", "Lingo"]),
         .executableTarget(name: "MTPforMacCLI", dependencies: ["MTPKit"]),
         .executableTarget(
             name: "MTPforMac",
-            dependencies: ["MTPKit", "MTPforMacUI", .product(name: "Sparkle", package: "Sparkle")],
+            dependencies: ["MTPKit", "MCPKit", "MTPforMacUI", .product(name: "Sparkle", package: "Sparkle")],
             linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
         ),
 
         .testTarget(name: "LingoTests", dependencies: ["Lingo"]),
+        .testTarget(name: "MCPKitTests", dependencies: ["MCPKit"]),
         .testTarget(name: "MTPKitTests", dependencies: ["MTPKit"]),
     ],
     swiftLanguageModes: [.v5]

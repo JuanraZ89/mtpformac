@@ -27,6 +27,7 @@ struct SyncPair: Codable, Identifiable, Equatable {
 
 enum SettingKey {
     static let conflicts = "conflicts", verify = "verify", takeOver = "takeOverFromSystem", showsMac = "showsMac", viewMode = "viewMode", showsHidden = "showsHidden"
+    static let assistant = "assistant", assistantAsks = "assistantAsksToDelete"
 }
 
 @MainActor @Observable final class AppModel {
@@ -35,13 +36,14 @@ enum SettingKey {
     enum ViewMode: String { case list, grid }
 
     enum Sheet: Identifiable {
-        case update, newFolder, rename(Entry), delete([Entry]), conflicts(Transfer), sync(Entry), syncPreview(SyncPair, TransferPlan)
+        case update, newFolder, rename(Entry), delete([Entry]), assistantDelete(DeletionRequest), conflicts(Transfer), sync(Entry), syncPreview(SyncPair, TransferPlan)
         var id: String {
             switch self {
             case .update: "update"
             case .newFolder: "new"
             case .rename: "rename"
             case .delete: "delete"
+            case .assistantDelete: "assistantDelete"
             case .conflicts: "conflicts"
             case .sync: "sync"
             case .syncPreview: "preview"
@@ -454,8 +456,10 @@ enum SettingKey {
         if let name, let match = rows.first(where: { $0.object.name == name }) { selection = [match.id] }
     }
 
-    func listing(_ folder: Folder) async throws -> [MTPObject] {
-        if let known = listings[folder] { return known }
+    func knows(_ folder: Folder) -> Bool { listings[folder] != nil }
+
+    func listing(_ folder: Folder, fresh: Bool = false) async throws -> [MTPObject] {
+        if !fresh, let known = listings[folder] { return known }
         guard let device else { throw MTPError.disconnected }
         let objects = try await device.list(folder)
         listings[folder] = objects
@@ -464,6 +468,12 @@ enum SettingKey {
 
     /// The device's contents changed under these folders (nil: anywhere).
     func contentsChanged() { refreshQuietly() }
+
+    /// The same, when it did not happen from the window: what was read before is no good even if the window cannot refresh now.
+    func changedOutside() {
+        listings = [:]
+        refreshQuietly()
+    }
 
     // MARK: Order, filter and search
 
