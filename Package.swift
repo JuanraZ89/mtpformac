@@ -2,18 +2,18 @@
 import PackageDescription
 
 let package = Package(
-    name: "Airlock",
+    name: "MTPforMac",
     platforms: [.macOS(.v15)],
     dependencies: [.package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.1")],
     targets: [
         .target(name: "Lingo"),
-        .target(name: "AirlockUI", dependencies: ["Lingo"]),
+        .target(name: "MTPforMacUI", dependencies: ["Lingo"]),
         .target(name: "USBBridge", linkerSettings: [.linkedFramework("IOKit"), .linkedFramework("IOUSBHost")]),
         .target(name: "MTPKit", dependencies: ["USBBridge", "Lingo"]),
-        .executableTarget(name: "AirlockCLI", dependencies: ["MTPKit"]),
+        .executableTarget(name: "MTPforMacCLI", dependencies: ["MTPKit"]),
         .executableTarget(
-            name: "Airlock",
-            dependencies: ["MTPKit", "AirlockUI", .product(name: "Sparkle", package: "Sparkle")],
+            name: "MTPforMac",
+            dependencies: ["MTPKit", "MTPforMacUI", .product(name: "Sparkle", package: "Sparkle")],
             linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
         ),
 

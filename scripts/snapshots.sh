@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Draws screens of an app into PNG files without opening windows: scripts/snapshots.sh Airlock OUTDIR scene...
+# Draws screens of an app into PNG files without opening windows: scripts/snapshots.sh MTPforMac OUTDIR scene...
 set -euo pipefail
 APP="$1"; OUT="$2"; shift 2
 mkdir -p "$OUT"

@@ -286,7 +286,7 @@ extension MTPDevice {
     /// Copies one file to this Mac. It grows under a temporary name; if the cable is pulled, the next try goes on from there.
     public func download(_ object: MTPObject, to target: URL, control: TransferControl = .init(), onResume: (UInt64) -> Void = { _ in },
                          onBytes: @escaping (UnsafeRawBufferPointer) -> Void = { _ in }) async throws {
-        let partial = target.deletingLastPathComponent().appendingPathComponent(".\(target.lastPathComponent.prefix(200)).airlock-part")
+        let partial = target.deletingLastPathComponent().appendingPathComponent(".\(target.lastPathComponent.prefix(200)).mtpformac-part")
         let mark = "\(object.storage)|\(object.size)|\(object.modified?.timeIntervalSince1970 ?? 0)|\(object.name)"
         let descriptor = open(partial.path, O_RDWR | O_CREAT, 0o644)
         guard descriptor >= 0 else { throw MTPError.local(t("“\(target.deletingLastPathComponent().lastPathComponent)” cannot be written to: \(String(cString: strerror(errno))).")) }
@@ -300,7 +300,7 @@ extension MTPDevice {
         }
         ftruncate(descriptor, off_t(offset))
         lseek(descriptor, off_t(offset), SEEK_SET)
-        _ = mark.withCString { fsetxattr(descriptor, "com.juanraz89.airlock.source", $0, strlen($0), 0, 0) }
+        _ = mark.withCString { fsetxattr(descriptor, "com.juanraz89.mtpformac.source", $0, strlen($0), 0, 0) }
         if offset > 0 { onResume(offset) }
 
         do {
@@ -318,7 +318,7 @@ extension MTPDevice {
             if !MTPError.from(error).endsConnection { unlink(partial.path) }
             throw error
         }
-        fremovexattr(descriptor, "com.juanraz89.airlock.source", 0)
+        fremovexattr(descriptor, "com.juanraz89.mtpformac.source", 0)
         if let modified = object.modified {
             var times = [timespec(tv_sec: Int(modified.timeIntervalSince1970), tv_nsec: 0), timespec(tv_sec: Int(modified.timeIntervalSince1970), tv_nsec: 0)]
             futimens(descriptor, &times)
@@ -330,7 +330,7 @@ extension MTPDevice {
 
     private static func readMark(_ descriptor: Int32) -> String? {
         var buffer = [UInt8](repeating: 0, count: 2048)
-        let count = fgetxattr(descriptor, "com.juanraz89.airlock.source", &buffer, buffer.count, 0, 0)
+        let count = fgetxattr(descriptor, "com.juanraz89.mtpformac.source", &buffer, buffer.count, 0, 0)
         return count > 0 ? String(decoding: buffer[..<count], as: UTF8.self) : nil
     }
 

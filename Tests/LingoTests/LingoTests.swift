@@ -86,7 +86,7 @@ import Testing
         #expect(Self.phrases(in: #"t(count, one: "1 file", many: "\(count) files")"#) == ["1 file", "%@ files"])
     }
 
-    @Test(arguments: [["Airlock", "MTPKit", "AirlockUI"]])
+    @Test(arguments: [["MTPforMac", "MTPKit", "MTPforMacUI"]])
     func everythingIsInSpanish(_ folders: [String]) {
         let table = folders.map(Self.table).reduce(into: [:]) { $0.merge($1) { $1 } }
         let said = folders.flatMap(Self.swiftFiles).flatMap(Self.phrases)

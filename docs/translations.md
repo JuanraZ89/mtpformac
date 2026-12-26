@@ -17,5 +17,5 @@ The Spanish tables are dictionaries from the English sentence, one `Spanish.swif
 
 1. Add a case to `Language` in `Sources/Lingo/Lingo.swift`, and say in `best(_:)` who gets it.
 2. Give `Lingo` a table for it, and write one per module next to `Spanish.swift`.
-3. Add it to `LookSettings`, to `CFBundleLocalizations` in `Resources/Airlock.plist`, and an `.lproj` with `InfoPlist.strings`.
+3. Add it to `LookSettings`, to `CFBundleLocalizations` in `Resources/MTPforMac.plist`, and an `.lproj` with `InfoPlist.strings`.
 4. Extend `LingoTests` to check the new tables.

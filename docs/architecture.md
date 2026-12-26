@@ -1,8 +1,8 @@
 # Architecture
 
 ```
-Airlock (app)      AirlockCLI (terminal)
-   │  └── AirlockUI ──┐        │
+MTP for Mac (app)      MTPforMacCLI (terminal)
+   │  └── MTPforMacUI ──┐        │
    │                  Lingo    │
    └───────── MTPKit ──────────┘
                  │
@@ -13,14 +13,15 @@ Airlock (app)      AirlockCLI (terminal)
 | --- | --- |
 | `USBBridge` | Objective-C over IOUSBHost: finds MTP interfaces, opens them, moves buffers. Knows nothing about MTP. |
 | `MTPKit` | The protocol, and the logic of a copy. No interface code. See [mtp.md](mtp.md). |
-| `AirlockUI` | Colours, controls, tables, charts, and the pictures for checking the design. See [design.md](design.md). |
+| `MTPforMacUI` | Colours, controls, tables, charts, and the pictures for checking the design. See [design.md](design.md). |
 | `Lingo` | Translations. See [translations.md](translations.md). |
-| `Airlock` | The app. |
-| `AirlockCLI` | The same engine from the terminal. |
+| `MTP for Mac` | The app. |
+| `MTPforMacCLI` | The same engine from the terminal. |
 
 ## The app
 
 - `AppModel` holds the state: the connection, the folder on screen, the selection, places and synced folders. Everything on the main actor.
+- `OverviewPage` is the first thing after connecting. The latest photos are read from there, and only while it is on screen, because a camera folder can take long.
 - `TransferQueue` copies one thing after another, because MTP does one thing at a time. A cable that comes loose pauses the queue; paths are kept instead of handles, which change when the device comes back.
 - `MacBrowser` is the Mac's side of the window, and `PromiseKeeper` the files dragged out of it: the Finder says where they land and they are copied then.
 - `DemoContent` makes the phone of **Help › Try it without a device**, in a temporary folder.

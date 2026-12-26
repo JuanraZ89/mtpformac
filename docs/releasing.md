@@ -15,7 +15,7 @@ A copy with a lower build number takes the version that is published and restart
 
 ```bash
 BUILD_NUMBER=0 scripts/bundle.sh --release
-build/Airlock.app/Contents/MacOS/Airlock --take-updates
+"build/MTP for Mac.app/Contents/MacOS/MTPforMac" --take-updates
 ```
 
 Run `scripts/bundle.sh` again when you are done.

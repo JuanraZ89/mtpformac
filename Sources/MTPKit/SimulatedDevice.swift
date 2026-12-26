@@ -259,7 +259,7 @@ final class SimulatedDevice: BulkPipe, @unchecked Sendable {
             var w = WireWriter()
             w.integer(UInt16(100)); w.integer(UInt32(6)); w.integer(UInt16(100)); w.string("microsoft.com: 1.0; android.com: 1.0;"); w.integer(UInt16(0))
             w.array(operations); w.array([UInt16]()); w.array([DeviceProperty.battery, DeviceProperty.friendlyName]); w.array([UInt16]()); w.array([UInt16(0x3000)])
-            w.string("Airlock"); w.string("Demo"); w.string("1.0"); w.string("demo")
+            w.string("MTP for Mac"); w.string("Demo"); w.string("1.0"); w.string("demo")
             try sendData(command, w.data)
         case .getDevicePropValue:
             var w = WireWriter()

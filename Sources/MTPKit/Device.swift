@@ -74,7 +74,7 @@ public final class MTPDevice: @unchecked Sendable {
     // MARK: Connecting
 
     static func connect(pipe: BulkPipe, fallbackName: String = "", linkSpeed: Int = 0) async throws -> MTPDevice {
-        let queue = DispatchQueue(label: "airlock.mtp", qos: .userInitiated)
+        let queue = DispatchQueue(label: "mtpformac.mtp", qos: .userInitiated)
         return try await withCheckedThrowingContinuation { continuation in
             queue.async {
                 continuation.resume(with: Result { try MTPDevice(pipe: pipe, queue: queue, fallbackName: fallbackName, linkSpeed: linkSpeed) })

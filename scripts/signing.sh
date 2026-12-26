@@ -1,4 +1,5 @@
 # Sourced by bundle.sh and release.sh. The certificate and the update key live outside the repository, in $RELEASE_KEYS.
+# Both were made when the app was called Airlock, and keep that name.
 # Every version has to be signed with the same two: installed copies refuse an update signed with another key, and macOS
 # forgets the permissions of an app whose certificate changes. scripts/setup-keys.sh makes them, once.
 RELEASE_KEYS="${RELEASE_KEYS:-$HOME/.config/airlock-release}"

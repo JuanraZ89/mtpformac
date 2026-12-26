@@ -123,7 +123,7 @@ static void interfacesChanged(void *context, io_iterator_t iterator) {
 
 - (nullable instancetype)initWithRegistryID:(uint64_t)registryID error:(NSError **)error {
     if (!(self = [super init])) return nil;
-    _queue = dispatch_queue_create("airlock.usb", DISPATCH_QUEUE_SERIAL);
+    _queue = dispatch_queue_create("mtpformac.usb", DISPATCH_QUEUE_SERIAL);
     io_service_t service = IOServiceGetMatchingService(kIOMainPortDefault, IORegistryEntryIDMatching(registryID));
     if (!service) {
         if (error) *error = usbError(kIOReturnNoDevice);
