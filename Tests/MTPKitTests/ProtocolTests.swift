@@ -116,6 +116,33 @@ final class ProtocolTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: phone.appendingPathComponent("save.dat")), old)
     }
 
+    /// What was chosen about the files already there still holds when the cable comes back.
+    func testGoingOnAfterAPulledCableRespectsTheChoice() async throws {
+        for policy in ConflictPolicy.allCases {
+            for folder in [phone!, mac!] { try FileManager.default.removeItem(at: folder); try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
+            let names = ["a.txt", "b.bin", "c.txt"], sources = names.map { mac.appendingPathComponent($0) }
+            let new = try [file("a.txt", 300, in: mac), file("b.bin", 9_000_000, in: mac), file("c.txt", 400, in: mac)]
+            let old = try [file("a.txt", 200, in: phone), file("c.txt", 100, in: phone)]
+
+            let (first, _, before) = try await connect(.init(unplugAfter: 5_000_000))
+            let cut = await first.run(try await first.planUpload(sources, to: before), policy: policy) { _ in }
+            XCTAssertEqual(cut.stoppedBy, .disconnected)
+            // Some devices keep the half that arrived.
+            try new[1].prefix(4_000_000).write(to: phone.appendingPathComponent("b.bin"))
+
+            let (second, _, after) = try await connect()
+            let result = await second.run(try await second.planUpload(sources, to: after), policy: policy, memory: cut.memory) { _ in }
+            XCTAssertNil(result.stoppedBy)
+            XCTAssertTrue(result.failures.isEmpty)
+            func there(_ name: String) throws -> Data { try Data(contentsOf: phone.appendingPathComponent(name)) }
+            XCTAssertEqual(try there("b.bin"), new[1], "\(policy)")
+            let keepsOld = policy == .skip || policy == .keepBoth
+            XCTAssertEqual(try there("a.txt"), keepsOld ? old[0] : new[0], "\(policy)")
+            XCTAssertEqual(try there("c.txt"), keepsOld ? old[1] : new[2], "\(policy)")
+            XCTAssertEqual(try Set(FileManager.default.contentsOfDirectory(atPath: phone.path)), Set(names + (policy == .keepBoth ? ["a 2.txt", "c 2.txt"] : [])), "\(policy)")
+        }
+    }
+
     func testOneRefusedFileDoesNotStopTheRest() async throws {
         try file("in/bien.txt", 10, in: mac)
         try file("in/año.txt", 10, in: mac)

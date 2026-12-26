@@ -71,9 +71,20 @@ public struct TransferFailure: Sendable, Identifiable {
     public let error: MTPError
 }
 
+/// What the earlier tries of a copy did, so the next one goes on with it.
+public struct TransferMemory: Sendable {
+    /// Already copied.
+    var finished: Set<String> = []
+    /// The files that were in the way before the first try. Any other is what a pulled cable left half done.
+    var inTheWay: Set<String>?
+    public init() {}
+    public var isEmpty: Bool { inTheWay == nil }
+}
+
 public struct TransferResult: Sendable {
     public var progress: TransferProgress
     public var failures: [TransferFailure]
+    public var memory: TransferMemory
     /// Set when the copy could not go on: cancelled or unplugged.
     public var stoppedBy: MTPError?
 }
@@ -156,27 +167,32 @@ extension MTPDevice {
     // MARK: Copying
 
     /// Carries out a plan. One file that fails does not stop the rest; `failures` says which and why.
-    public func run(_ plan: TransferPlan, policy: ConflictPolicy, verify: Bool = false, control: TransferControl = .init(),
+    public func run(_ plan: TransferPlan, policy: ConflictPolicy, verify: Bool = false, memory: TransferMemory = .init(), control: TransferControl = .init(),
                     onProgress: @escaping @Sendable (TransferProgress) -> Void) async -> TransferResult {
         var plan = plan
         var failures: [TransferFailure] = []
         let meter = ProgressMeter(onProgress)
-        var work: [TransferPlan.Item] = []
+        var memory = memory
+        let inTheWay = memory.inTheWay ?? Set(plan.items.filter(\.exists).map(plan.path))
+        memory.inTheWay = inTheWay
+        var work: [(item: TransferPlan.Item, path: String, policy: ConflictPolicy)] = []
         for item in plan.items {
+            let path = plan.path(of: item), policy = inTheWay.contains(path) ? policy : .update
             let leave = switch policy {
+            case _ where memory.finished.contains(path): true
             case .update: item.looksIdentical
             case .skip: item.exists
             case .replace, .keepBoth: false
             }
-            if leave { meter.progress.filesSkipped += 1 } else { work.append(item) }
+            if leave { meter.progress.filesSkipped += 1 } else { work.append((item, path, policy)) }
         }
         meter.progress.filesTotal = work.count
-        meter.progress.bytesTotal = work.reduce(0) { $0 + $1.size }
+        meter.progress.bytesTotal = work.reduce(0) { $0 + $1.item.size }
         meter.report(force: true)
 
         func finish(_ stoppedBy: MTPError? = nil) -> TransferResult {
             meter.report(force: true)
-            return TransferResult(progress: meter.progress, failures: failures, stoppedBy: stoppedBy)
+            return TransferResult(progress: meter.progress, failures: failures, memory: memory, stoppedBy: stoppedBy)
         }
 
         // Folders first, parents before children. Files of a folder that could not be made fail with its reason.
@@ -201,7 +217,7 @@ extension MTPDevice {
             }
         }
 
-        for item in work {
+        for (item, path, policy) in work {
             control.waitWhilePaused()
             if control.isCancelled || Task.isCancelled { return finish(.cancelled) }
             meter.progress.currentName = item.name
@@ -213,10 +229,11 @@ extension MTPDevice {
                 case .toDevice: try await send(item, plan: &plan, policy: policy, verify: verify, control: control, meter: meter)
                 case .toMac: try await fetch(item, policy: policy, verify: verify, control: control, meter: meter)
                 }
+                memory.finished.insert(path)
             } catch {
                 let error = MTPError.from(error)
                 if error == .cancelled || error.endsConnection { return finish(error) }
-                failures.append(TransferFailure(path: plan.path(of: item), error: error))
+                failures.append(TransferFailure(path: path, error: error))
             }
             meter.progress.isVerifying = false
             meter.progress.bytesDone = before + item.size

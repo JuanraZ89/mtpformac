@@ -35,6 +35,7 @@ enum TransferRequest {
     @ObservationIgnored fileprivate var request: TransferRequest
     @ObservationIgnored fileprivate var control = TransferControl()
     @ObservationIgnored fileprivate var policy: ConflictPolicy?
+    @ObservationIgnored fileprivate var memory = TransferMemory()
     @ObservationIgnored fileprivate var answer: CheckedContinuation<ConflictPolicy?, Never>?
     @ObservationIgnored fileprivate var completions: [(Error?) -> Void] = []
     @ObservationIgnored private var lastSample: (date: Date, bytes: UInt64)?
@@ -121,7 +122,6 @@ enum TransferRequest {
     func retry(_ item: Transfer) {
         item.failures = []
         item.control = TransferControl()
-        item.policy = .update
         item.state = .waiting
         pump()
     }
@@ -180,14 +180,16 @@ enum TransferRequest {
             item.conflicts = plan.conflictCount
             item.identical = plan.identicalCount
             guard let policy = await policy(for: item, plan) else { return finish(item, model.device == nil ? .interrupted : .cancelled) }
-            try checkSpace(plan, policy)
+            item.policy = policy
+            if item.memory.isEmpty { try checkSpace(plan, policy) }
 
             item.state = .running
-            let result = await device.run(plan, policy: policy, verify: UserDefaults.standard.bool(forKey: SettingKey.verify), control: item.control) { progress in
+            let result = await device.run(plan, policy: policy, verify: UserDefaults.standard.bool(forKey: SettingKey.verify), memory: item.memory, control: item.control) { progress in
                 Task { @MainActor in if item.isActive { item.progress = progress } }
             }
             item.progress = result.progress
             item.failures = result.failures
+            item.memory = result.memory
             switch result.stoppedBy {
             case nil: finish(item, .done)
             case .cancelled? where model.device != nil: finish(item, .cancelled)
@@ -228,7 +230,6 @@ enum TransferRequest {
         item.state = .asking
         model.sheet = .conflicts(item)
         let answer = await withCheckedContinuation { item.answer = $0 }
-        item.policy = answer
         return answer
     }
 
