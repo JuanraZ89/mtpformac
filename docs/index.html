@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-en-title="MTP for Mac: files between your Mac and your phone, camera or console" data-es-title="MTP for Mac: archivos entre tu Mac y tu móvil, cámara o consola">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MTP for Mac: files between your Mac and your phone, camera or console</title>
+<meta name="description" content="A free and open source Mac app that copies files to and from phones, cameras and consoles over USB. Goes on where it stopped when the cable comes loose.">
+<meta name="theme-color" content="#060911">
+<link rel="canonical" href="https://juanraz89.github.io/mtpformac/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MTP for Mac">
+<meta property="og:description" content="Files between your Mac and your phone, camera or console, over USB. Free and open source.">
+<meta property="og:url" content="https://juanraz89.github.io/mtpformac/">
+<meta property="og:image" content="https://juanraz89.github.io/mtpformac/site/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="site/icon.png">
+<link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/site.css">
+<script>
+  try { document.documentElement.lang = (localStorage.getItem("language") || navigator.language).startsWith("es") ? "es" : "en"; } catch {}
+</script>
+</head>
+<body>
+<div class="stage">
+  <canvas class="sky" aria-hidden="true"></canvas>
+  <canvas class="cable" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <a class="home" href="./"><img src="site/icon.png" alt="" width="34" height="34">MTP for Mac</a>
+    <a class="other" href="https://juanraz89.github.io/magnetar/">Magnetar</a>
+    <a href="https://github.com/JuanraZ89/mtpformac">GitHub</a>
+    <div class="languages" role="group" data-label-en="Language" data-label-es="Idioma">
+      <button value="en" aria-label="English">EN</button><button value="es" aria-label="Español">ES</button>
+    </div>
+  </header>
+
+  <main class="hero">
+    <div class="words">
+      <h1><span lang="en">Plug it in and your files are there</span><span lang="es">Enchúfalo y ahí están tus archivos</span></h1>
+      <p lang="en">MTP for Mac copies files between your Mac and your phone, camera or console, over USB. Free and open source.</p>
+      <p lang="es">MTP for Mac copia archivos entre tu Mac y tu móvil, cámara o consola, por USB. Gratis y de código abierto.</p>
+      <div class="actions">
+        <a class="button" href="https://github.com/JuanraZ89/mtpformac/releases/latest"><span lang="en">Download for Mac</span><span lang="es">Descargar para Mac</span></a>
+        <a href="#install"><span lang="en">How to install it</span><span lang="es">Cómo se instala</span></a>
+      </div>
+      <p class="small"><span class="version"></span><span lang="en">macOS 15 or later, Apple silicon.</span><span lang="es">macOS 15 o posterior, Apple silicon.</span></p>
+    </div>
+
+    <div class="device">
+      <svg class="phone" viewBox="0 0 50 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="shell" x2="0" y2="1"><stop stop-color="#8d8f94"/><stop offset=".5" stop-color="#3b3d42"/><stop offset="1" stop-color="#202226"/></linearGradient>
+          <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#080f30"/><stop offset=".5" stop-color="#2945a8"/><stop offset="1" stop-color="#ed739e"/></linearGradient>
+          <linearGradient id="moon" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ffbdd6"/></linearGradient>
+          <clipPath id="glass"><rect x="2.4" y="2.4" width="45.2" height="95.2" rx="6.6"/></clipPath>
+        </defs>
+        <rect x="-.7" y=".9" width="50" height="100" rx="8.6" fill="#17181b"/>
+        <rect width="50" height="100" rx="8.6" fill="url(#shell)"/>
+        <rect x="1.3" y="1.3" width="47.4" height="97.4" rx="7.5" fill="#050608"/>
+        <g clip-path="url(#glass)">
+          <rect width="50" height="100" fill="url(#dusk)"/>
+          <g fill="#fff" opacity=".8"><circle cx="9" cy="16" r=".45"/><circle cx="17" cy="9" r=".35"/><circle cx="37" cy="14" r=".5"/><circle cx="42" cy="26" r=".4"/><circle cx="12" cy="31" r=".4"/><circle cx="31" cy="24" r=".35"/><circle cx="22" cy="20" r=".45"/><circle cx="40" cy="40" r=".4"/><circle cx="7" cy="44" r=".35"/><circle cx="29" cy="8" r=".4"/></g>
+          <circle cx="25" cy="46" r="9.6" fill="url(#moon)"/>
+          <path d="M0 72c8-6 15-5 23 0s18 6 27-1v30H0z" fill="#0d1233" opacity=".75"/>
+          <path d="M0 87c9 1 13-7 22-7s16 9 28 5v16H0z" fill="#0d1233"/>
+          <path d="M2 2h19L7 98H2z" fill="#fff" opacity=".07"/>
+        </g>
+        <circle cx="25" cy="7" r="1.5" fill="#020203"/>
+        <rect x="16" y="92.6" width="18" height="1.1" rx=".55" fill="#fff" opacity=".85"/>
+      </svg>
+      <div class="demo" hidden>
+        <p class="state wide" role="status"></p>
+        <div class="bar" aria-hidden="true"><i></i></div>
+        <button class="pull" type="button"></button>
+      </div>
+    </div>
+  </main>
+
+  <div class="window">
+    <img lang="en" src="site/grid-en.webp" width="2000" height="1323" alt="The app showing the camera folder of a phone, with a thumbnail of each photo">
+    <img lang="es" src="site/grid-es.webp" width="2000" height="1323" loading="lazy" alt="La app con la carpeta de la cámara de un móvil, con una miniatura de cada foto">
+  </div>
+</div>
+
+<section>
+  <h2><span lang="en">What it does when…</span><span lang="es">Qué hace cuando…</span></h2>
+  <dl class="cases">
+    <div><dt lang="en">The cable comes loose</dt><dt lang="es">Se suelta el cable</dt>
+      <dd lang="en">A download goes on where it stopped. An upload keeps the old file until the new one is complete, on every device that can rename files.</dd>
+      <dd lang="es">Una descarga sigue donde se quedó. Una subida conserva el archivo viejo hasta que el nuevo está entero, en todo dispositivo que sepa cambiar nombres.</dd></div>
+    <div><dt lang="en">The file is already there</dt><dt lang="es">El archivo ya está</dt>
+      <dd lang="en">What has not changed is left alone. For the rest you decide once: replace, keep both, or leave it.</dd>
+      <dd lang="es">Lo que no ha cambiado no se toca. Para lo demás decides una vez: sustituir, conservar los dos o dejarlo.</dd></div>
+    <div><dt lang="en">macOS takes the phone first</dt><dt lang="es">macOS coge antes el móvil</dt>
+      <dd lang="en">Its camera importer grabs phones as soon as they are plugged in. MTP for Mac takes them back by itself.</dd>
+      <dd lang="es">Su importador de fotos se queda los móviles nada más enchufarlos. MTP for Mac los recupera solo.</dd></div>
+    <div><dt lang="en">There are thousands of small files in a ZIP</dt><dt lang="es">Hay miles de archivos pequeños en un ZIP</dt>
+      <dd lang="en">It copies what is inside straight to the device, so you do not have to unpack it there.</dd>
+      <dd lang="es">Copia lo que lleva dentro directo al dispositivo, sin que tengas que descomprimirlo allí.</dd></div>
+    <div><dt lang="en">Two folders should be the same</dt><dt lang="es">Dos carpetas deben ser iguales</dt>
+      <dd lang="en">It keeps them in sync, in either direction. It never deletes anything.</dd>
+      <dd lang="es">Las mantiene al día, en el sentido que quieras. Nunca borra nada.</dd></div>
+    <div><dt lang="en">You need to be sure</dt><dt lang="es">Necesitas estar seguro</dt>
+      <dd lang="en">It can read each copy back from the device and compare it with the original.</dd>
+      <dd lang="es">Puede volver a leer cada copia del dispositivo y compararla con el original.</dd></div>
+  </dl>
+</section>
+
+<section class="photos">
+  <div>
+    <h2><span lang="en">Your latest photos, first thing</span><span lang="es">Tus últimas fotos, lo primero</span></h2>
+    <p class="lead" lang="en">Free space, battery and cable speed as soon as it connects, and thumbnails and Quick Look for everything else. Search goes through the whole device.</p>
+    <p class="lead" lang="es">Espacio libre, batería y velocidad del cable en cuanto conecta, y miniaturas y Vista Rápida para todo lo demás. La búsqueda recorre el dispositivo entero.</p>
+  </div>
+  <div class="window">
+    <img lang="en" src="site/overview-en.webp" width="2000" height="1323" loading="lazy" alt="The first page of the app: the phone, its free space, battery, cable and latest photos">
+    <img lang="es" src="site/overview-es.webp" width="2000" height="1323" loading="lazy" alt="La primera página de la app: el móvil, su espacio libre, batería, cable y últimas fotos">
+  </div>
+</section>
+
+<section class="claude">
+  <div>
+    <h2><span lang="en">Or ask Claude for them</span><span lang="es">O pídeselos a Claude</span></h2>
+    <p class="lead" lang="en">The app is also an MCP server. It starts turned off, and you choose whether Claude can only look and copy to the Mac, or do everything. It asks you in the app before deleting, and stays out of the hidden folders and the Library of your Mac.</p>
+    <p class="lead" lang="es">La app es también un servidor MCP. Viene apagado, y eliges si Claude solo puede mirar y copiar al Mac, o hacerlo todo. Te pregunta en la app antes de borrar, y no entra en las carpetas ocultas ni en la Biblioteca de tu Mac.</p>
+  </div>
+  <div class="talk">
+    <p class="you" lang="en">Copy the videos of the trip to my Mac</p>
+    <p class="you" lang="es">Copia los vídeos del viaje a mi Mac</p>
+    <p><code>find_files</code> <span lang="en">3 found in 14 folders</span><span lang="es">3 encontrados en 14 carpetas</span></p>
+    <p><code>copy_to_mac</code> <span lang="en">3 of 3 files, 842 MB</span><span lang="es">3 de 3 archivos, 842 MB</span></p>
+    <p class="reply" lang="en">Done. The three videos are in Downloads.</p>
+    <p class="reply" lang="es">Hecho. Los tres vídeos están en Descargas.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span lang="en">Next to OpenMTP</span><span lang="es">Al lado de OpenMTP</span></h2>
+  <p class="lead" lang="en"><a href="https://github.com/ganeshrvel/openmtp">OpenMTP</a> is the best known open source MTP app for the Mac. Checked against version 3.3.0 in December 2026.</p>
+  <p class="lead" lang="es"><a href="https://github.com/ganeshrvel/openmtp">OpenMTP</a> es la app MTP de código abierto más conocida para el Mac. Comprobado con la versión 3.3.0 en diciembre de 2026.</p>
+  <div class="versus" tabindex="0" role="region" data-label-en="Comparison with OpenMTP" data-label-es="Comparación con OpenMTP">
+    <table>
+      <thead><tr><td></td><th scope="col">MTP for Mac</th><th scope="col">OpenMTP</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span lang="en">Built with</span><span lang="es">Hecha con</span></th><td data-app="MTP for Mac">Swift</td><td data-app="OpenMTP">Electron</td></tr>
+        <tr><th scope="row"><span lang="en">Installed size</span><span lang="es">Tamaño instalada</span></th><td data-app="MTP for Mac">7 MB</td><td data-app="OpenMTP">351 MB</td></tr>
+        <tr><th scope="row"><span lang="en">A copy that was cut short</span><span lang="es">Una copia que se cortó</span></th><td data-app="MTP for Mac"><span lang="en">Goes on where it stopped</span><span lang="es">Sigue donde se quedó</span></td><td data-app="OpenMTP"><span lang="en">Starts again</span><span lang="es">Empieza de nuevo</span></td></tr>
+        <tr><th scope="row"><span lang="en">Files already there</span><span lang="es">Archivos que ya están</span></th><td data-app="MTP for Mac"><span lang="en">Leaves the same ones alone; replace, keep both or skip the rest</span><span lang="es">Deja los iguales; el resto se sustituye, se conserva o se salta</span></td><td data-app="OpenMTP"><span lang="en">Asks once, then replaces them all</span><span lang="es">Pregunta una vez y los sustituye todos</span></td></tr>
+        <tr><th scope="row"><span lang="en">Folders in sync, thumbnails</span><span lang="es">Carpetas al día, miniaturas</span></th><td data-app="MTP for Mac"><span lang="en">Yes</span><span lang="es">Sí</span></td><td data-app="OpenMTP"><span lang="en">Not yet</span><span lang="es">Todavía no</span></td></tr>
+        <tr><th scope="row"><span lang="en">Where OpenMTP is ahead</span><span lang="es">En qué va por delante OpenMTP</span></th><td data-app="MTP for Mac"></td><td data-app="OpenMTP"><span lang="en">Years of use with a great many devices, Intel Macs, older versions of macOS, and Apple's notarization</span><span lang="es">Años de uso con muchísimos dispositivos, Mac con Intel, versiones anteriores de macOS y la notarización de Apple</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="install" id="install">
+  <div>
+    <h2><span lang="en">Install it</span><span lang="es">Instálala</span></h2>
+    <p class="lead" lang="en">macOS stops it the first time because it is not notarized by Apple. That is only once: later versions arrive from the app itself, checked against the key it carries.</p>
+    <p class="lead" lang="es">macOS la frena la primera vez porque no está notarizada por Apple. Es solo una vez: las versiones siguientes llegan desde la propia app, comprobadas con la clave que lleva dentro.</p>
+  </div>
+  <ol class="steps">
+    <li><p lang="en"><a class="plain" href="https://github.com/JuanraZ89/mtpformac/releases/latest">Download the zip</a>, open it, and move MTP for Mac to Applications.</p><p lang="es"><a class="plain" href="https://github.com/JuanraZ89/mtpformac/releases/latest">Descarga el zip</a>, ábrelo y mueve MTP for Mac a Aplicaciones.</p></li>
+    <li><p lang="en">Open it. When macOS refuses, go to <b>System Settings, Privacy &amp; Security</b> and choose <b>Open Anyway</b>.</p><p lang="es">Ábrela. Cuando macOS se niegue, ve a <b>Ajustes del Sistema, Privacidad y seguridad</b> y elige <b>Abrir igualmente</b>.</p></li>
+    <li><p lang="en">Plug in your device. On Android, unlock it and choose <b>File transfer</b> in its USB notification. On a console, open its MTP server. A camera only has to be on.</p><p lang="es">Enchufa tu dispositivo. En Android, desbloquéalo y elige <b>Transferencia de archivos</b> en su aviso de USB. En una consola, abre su servidor MTP. A una cámara le basta con estar encendida.</p></li>
+  </ol>
+</section>
+
+<footer>
+  <p lang="en">MTP for Mac is free software under the MIT License.</p>
+  <p lang="es">MTP for Mac es software libre con licencia MIT.</p>
+  <a href="https://github.com/JuanraZ89/mtpformac"><span lang="en">Source code</span><span lang="es">Código</span></a>
+  <a href="https://github.com/JuanraZ89/mtpformac/issues"><span lang="en">Report a problem</span><span lang="es">Contar un problema</span></a>
+  <a href="https://juanraz89.github.io/magnetar/"><span lang="en">Magnetar, for torrents</span><span lang="es">Magnetar, para torrents</span></a>
+</footer>
+<script src="site/site.js"></script>
+<script src="site/cable.js"></script>
+</body>
+</html>

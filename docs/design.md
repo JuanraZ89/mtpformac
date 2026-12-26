@@ -1,6 +1,6 @@
 # Design
 
-A night sky, and the device in it, plugged into a cable of light. The strands leave its port tied together and open like an aurora; what is copied runs along them, and flies faster the faster it goes. It is the sibling of [Magnetar](https://github.com/ounce-jailbreak/magnetar), and shares its colours, letters and controls.
+A night sky, and the device in it, plugged into a cable of light. The strands leave its port tied together and open like an aurora; what is copied runs along them, and flies faster the faster it goes. It is the sibling of [Magnetar](https://github.com/JuanraZ89/magnetar), and shares its colours, letters and controls.
 
 - **Shape.** Continuous rounded corners, thin edges lit from above, light around what is active.
 - **Letters.** `display()`, wide and semibold, for titles and figures; the system font for everything else. Figures that change use monospaced digits.

@@ -24,6 +24,7 @@ Run one suite at a time with `--filter`. There is no linter: match the code arou
 - `Sources/Lingo`: translations. [docs/translations.md](docs/translations.md)
 - `Sources/MTPforMac`: the app. [docs/architecture.md](docs/architecture.md)
 - `Sources/MTPforMacCLI`: the terminal version.
+- `docs/index.html` and `docs/site`: [the web page](https://juanraz89.github.io/mtpformac/), in English and Spanish, without a build step. A push to `main` publishes it. It finds the latest release by itself.
 
 ## Rules
 

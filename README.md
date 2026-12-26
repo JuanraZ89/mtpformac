@@ -1,10 +1,11 @@
 <p align="center"><img src="docs/images/icon.png" width="128" alt=""></p>
 <h1 align="center">MTP for Mac</h1>
 <p align="center">Files between your Mac and your phone, camera or console, over USB.</p>
+<p align="center"><a href="https://juanraz89.github.io/mtpformac/">juanraz89.github.io/mtpformac</a></p>
 
 ![MTP for Mac with a phone plugged in](docs/images/overview.png)
 
-macOS cannot open an Android phone or a console that speaks MTP. MTP for Mac can, with its own MTP implementation written from scratch in Swift: no libmtp, no Electron, 6 MB.
+macOS cannot open an Android phone or a console that speaks MTP. MTP for Mac can, with its own MTP implementation written from scratch in Swift: no libmtp, no Electron, 7 MB.
 
 ## What it does
 
@@ -32,7 +33,7 @@ Dark and light, English and Spanish. It tells you when there is a new version, a
 | | MTP for Mac | OpenMTP |
 | --- | --- | --- |
 | Built with | Swift, a native Mac app | Electron |
-| Installed size | 6.5 MB | 351 MB |
+| Installed size | 7 MB | 351 MB |
 | A copy that was cut short | Goes on where it stopped | Starts again ([#453](https://github.com/ganeshrvel/openmtp/issues/453), [#465](https://github.com/ganeshrvel/openmtp/issues/465)) |
 | Files that are already there | Leaves the same ones alone; replace, keep both or skip the rest | Asks once, then replaces them all |
 | macOS holding on to the phone | Takes it back by itself | Not yet ([#483](https://github.com/ganeshrvel/openmtp/issues/483)) |
@@ -49,7 +50,7 @@ Where OpenMTP is ahead: years of use with a great many devices, Intel Macs and o
 
 You need macOS 15 or later on Apple silicon.
 
-1. Download the zip from the [latest release](https://github.com/ounce-jailbreak/mtpformac/releases/latest), open it, and move MTP for Mac to Applications.
+1. Download the zip from the [latest release](https://github.com/JuanraZ89/mtpformac/releases/latest), open it, and move MTP for Mac to Applications.
 2. Open it. The app is not notarized by Apple, so macOS will refuse the first time: go to **System Settings › Privacy & Security** and choose **Open Anyway**.
 
 That is only once. The app tells you when there is a new version, shows what is new, and installs it with one click, after checking it against the key inside the app. Turn on “Update by itself”, there or in Settings, and it will not ask again.
@@ -65,7 +66,7 @@ That is only once. The app tells you when there is a new version, shows what is 
 If nothing shows up, try another cable: many only charge. Nothing at hand? **Help › Try it without a device** opens a made-up phone.
 
 > [!NOTE]
-> The protocol is tested against a simulated device that speaks real MTP, packet by packet. Real devices each have their own quirks, and so far the only one tried is a Switch 2. If yours misbehaves, please [open an issue](https://github.com/ounce-jailbreak/mtpformac/issues) with its model.
+> The protocol is tested against a simulated device that speaks real MTP, packet by packet. Real devices each have their own quirks, and so far the only one tried is a Switch 2. If yours misbehaves, please [open an issue](https://github.com/JuanraZ89/mtpformac/issues) with its model.
 
 ## With Claude
 
@@ -89,7 +90,7 @@ swift run -c release MTPforMacCLI get /DCIM/Camera ~/Pictures
 ## Build it
 
 ```bash
-git clone https://github.com/ounce-jailbreak/mtpformac && cd mtpformac
+git clone https://github.com/JuanraZ89/mtpformac && cd mtpformac
 scripts/bundle.sh
 open "build/MTP for Mac.app"
 ```
